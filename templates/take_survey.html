@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey.title }} - Online Survey Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="bg-white shadow rounded-xl p-6">
+        <div class="mb-6">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Take Survey</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">{{ survey.created_at.strftime('%b %d, %Y') }}</span>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ survey.title }}</h1>
+            {% if survey.description %}
+                <p class="text-gray-600">{{ survey.description }}</p>
+            {% endif %}
+            <p class="text-sm text-gray-500 mt-2">
+                Created by <span class="font-medium text-gray-700">{{ survey.created_by }}</span>
+            </p>
+        </div>
+
+        <form action="{{ url_for('submit_survey', survey_id=(survey._id|string)) }}" method="POST" class="space-y-6">
+            {% for question in survey.questions %}
+                <div class="bg-gray-50 border rounded-lg p-5">
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="h-7 w-7 flex items-center justify-center rounded-full bg-primary text-white text-sm font-semibold">{{ loop.index }}</div>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ question.question }}</h3>
+                    </div>
+                    
+                    {% if question.type == 'text' %}
+                        <textarea name="answer_{{ loop.index0 }}" rows="4" required
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary placeholder-gray-400"
+                                  placeholder="Type your answer here..."></textarea>
+                    
+                    {% elif question.type == 'multiple_choice' %}
+                        {% set q_index = loop.index0 %}
+                        <div class="space-y-2">
+                            {% for option in question.options %}
+                                <label class="flex items-center p-2 rounded-md hover:bg-white transition">
+                                    <input type="radio" name="answer_{{ q_index }}" value="{{ option }}" required
+                                           class="h-4 w-4 text-primary focus:ring-primary border-gray-300">
+                                    <span class="ml-3 text-gray-800">{{ option }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="flex justify-end gap-3 pt-2">
+                <a href="{{ url_for('user_dashboard') }}" 
+                   class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        onclick="return confirm('Are you sure you want to submit this survey? You cannot change your answers after submission.')"
+                        class="bg-primary text-white px-6 py-2 rounded-md hover:bg-secondary transition">
+                    Submit Survey
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

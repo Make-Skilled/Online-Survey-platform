@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Survey Portal{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{{ url_for('index') }}" class="text-xl font-bold text-primary">
+                        Survey Portal
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if session.user_id %}
+                        <span class="text-gray-700">Welcome, {{ session.username }}!</span>
+                        {% if session.user_type == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="bg-primary text-white px-4 py-2 rounded hover:bg-secondary transition duration-200">Dashboard</a>
+                        {% else %}
+                            <a href="{{ url_for('user_dashboard') }}" class="bg-primary text-white px-4 py-2 rounded hover:bg-secondary transition duration-200">Dashboard</a>
+                        {% endif %}
+                        <a href="{{ url_for('logout') }}" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition duration-200">Logout</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="text-primary hover:text-secondary">Login</a>
+                        <a href="{{ url_for('register') }}" class="bg-primary text-white px-4 py-2 rounded hover:bg-secondary transition duration-200">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 py-4">
+                {% for message in messages %}
+                    <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4" role="alert">
+                        <span class="block sm:inline">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto py-4 px-4 text-center text-gray-600">
+            <p>&copy; 2025 Online Survey Portal. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

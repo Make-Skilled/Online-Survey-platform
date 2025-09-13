@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Online Survey Portal{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white shadow rounded-lg p-6">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">User Dashboard</h1>
+        <p class="text-gray-600">Welcome back! Here are the available surveys for you to take.</p>
+    </div>
+
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Available Surveys</h2>
+        </div>
+        
+        {% if surveys %}
+            <div class="divide-y divide-gray-200">
+                {% for survey in surveys %}
+                    <div class="p-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-medium text-gray-900">{{ survey.title }}</h3>
+                                <p class="text-gray-600 mt-1">{{ survey.description }}</p>
+                                <p class="text-sm text-gray-500 mt-2">
+                                    Created: {{ survey.created_at.strftime('%B %d, %Y') }}
+                                </p>
+                            </div>
+                            <div class="ml-4">
+                                {% if survey.taken %}
+                                    <span class="inline-flex items-center px-3 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                        Completed ✓
+                                    </span>
+                                {% else %}
+                                    <a href="{{ url_for('take_survey', survey_id=(survey._id|string)) }}" 
+                                       class="bg-primary text-white px-6 py-2 rounded-md hover:bg-secondary transition duration-200">
+                                        Take Survey
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-6 text-center">
+                <div class="text-gray-500">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">No surveys available</h3>
+                    <p class="mt-1 text-sm text-gray-500">There are no surveys available at the moment.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
